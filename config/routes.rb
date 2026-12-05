@@ -1,14 +1,26 @@
+# frozen_string_literal: true
+
 Rails.application.routes.draw do
-  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
+  root "openui#index"
 
-  # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
-  # Can be used by load balancers and uptime monitors to verify that the app is live.
+  post  "/api/chat",   to: "openui#create"
+  match "/api/chat",   to: "openui#create", via: :options
+  post  "/api/openui", to: "openui#create"
+  match "/api/openui", to: "openui#create", via: :options
+
+  get "/api/openui/:id/status", to: "openui#status"
+  get "/api/openui/:id/stream", to: "openui#stream_status"
+
+  get    "/api/models",    to: "openui#list_models"
+  match  "/api/models",    to: "openui#list_models", via: :options
+  delete "/api/chats/:id/messages/:message_id", to: "openui#destroy_message"
+  match  "/api/chats/:id/messages/:message_id", to: "openui#destroy_message", via: :options
+  get    "/api/chats",     to: "openui#list_chats"
+  post   "/api/chats",     to: "openui#create_chat"
+  match  "/api/chats",     to: "openui#list_chats", via: :options
+  match  "/api/chats/:id", to: "openui#show_chat",  via: :options
+  get    "/api/chats/:id", to: "openui#show_chat"
+  delete "/api/chats/:id", to: "openui#destroy_chat"
+
   get "up" => "rails/health#show", as: :rails_health_check
-
-  # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
-
-  # Defines the root path route ("/")
-  # root "posts#index"
 end
